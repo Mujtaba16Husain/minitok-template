@@ -56,6 +56,117 @@ class TokenSpec:
     def names(self) -> list[str]:
         return [t.name for t in self.tokens]
 
+_KNOWN_CLASSES = {"letter", "digit"}
+
+
+def _read_json(source):
+    """Return the parsed JSON from a file path or a JSON string."""
+    if isinstance(source, str) and source.strip().startswith(("{", "[")):
+        text = source
+    else:
+        path = Path(source)
+        try:
+            exists = path.is_file()
+        except OSError:
+            exists = False
+        if not exists:
+            raise SpecError(f"spec file not found: {source}")
+        text = path.read_text(encoding="utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        raise SpecError(f"malformed JSON: {e}") from e
+
+
+def _get_token_list(data):
+    """Check that data is an object with a non-empty "tokens" list."""
+    if not isinstance(data, dict):
+        raise SpecError("spec must be a JSON object")
+    if "tokens" not in data:
+        raise SpecError('spec is missing the "tokens" list')
+    entries = data["tokens"]
+    if not isinstance(entries, list):
+        raise SpecError('"tokens" must be a list')
+    if not entries:
+        raise SpecError('"tokens" list is empty')
+    return entries
+
+
+def _make_token(index, entry):
+    """Build a TokenClass from one entry of the "tokens" list."""
+    if not isinstance(entry, dict):
+        raise SpecError(f"token #{index} must be a JSON object")
+    name = entry.get("name")
+    if not isinstance(name, str) or not name:
+        raise SpecError(f"token #{index} needs a non-empty string \"name\"")
+    regex = entry.get("regex")
+    if not isinstance(regex, str):
+        raise SpecError(f"token {name!r}: \"regex\" must be a string")
+    skip = entry.get("skip", False)
+    if not isinstance(skip, bool):
+        raise SpecError(f"token {name!r}: \"skip\" must be true or false")
+    return TokenClass(name=name, regex=regex, skip=skip)
+
+
+def _check_regex(name, regex):
+    """Reject empty regexes, unbalanced parentheses, unknown shorthand
+    classes, and regexes that could match the empty string."""
+    if regex == "":
+        raise SpecError(f"token {name!r}: regex is empty")
+
+    depth = 0      # how many "(" are still open
+    prev = None    # what came last: None (start), "(", "|", or "atom"
+    i = 0
+    n = len(regex)
+    while i < n:
+        c = regex[i]
+
+        if c == "\\":                      # escaped char = literal
+            if i + 1 >= n:
+                raise SpecError(f"token {name!r}: regex ends with a lone backslash")
+            prev = "atom"
+            i += 2
+            continue
+
+        if c == "<":                       # maybe a shorthand like <digit>
+            j = i + 1
+            while j < n and regex[j].isalpha():
+                j += 1
+            if j > i + 1 and j < n and regex[j] == ">":
+                cls = regex[i + 1:j]
+                if cls not in _KNOWN_CLASSES:
+                    raise SpecError(f"token {name!r}: unknown shorthand class <{cls}>")
+                prev = "atom"
+                i = j + 1
+                continue
+            prev = "atom"                  # otherwise '<' is a literal
+            i += 1
+            continue
+
+        if c == "(":
+            depth += 1
+            prev = "("
+        elif c == ")":
+            depth -= 1
+            if depth < 0:
+                raise SpecError(f"token {name!r}: unbalanced parentheses (extra ')')")
+            if prev in ("(", "|"):
+                raise SpecError(f"token {name!r}: empty group or alternative can match the empty string")
+            prev = "atom"
+        elif c == "|":
+            if prev in (None, "(", "|"):
+                raise SpecError(f"token {name!r}: empty alternative can match the empty string")
+            prev = "|"
+        elif c == "*":
+            pass                           # '*' does not change prev
+        else:
+            prev = "atom"
+        i += 1
+
+    if depth != 0:
+        raise SpecError(f"token {name!r}: unbalanced parentheses (missing ')')")
+    if prev == "|":
+        raise SpecError(f"token {name!r}: empty alternative can match the empty string")
 
 def load_spec(source: str | Path) -> TokenSpec:
     """Load and validate a token specification from a JSON file path or a
@@ -72,5 +183,15 @@ def load_spec(source: str | Path) -> TokenSpec:
     Returns a TokenSpec preserving the declared order (order defines
     priority for maximal-munch tie-breaking: earlier = higher priority).
     """
-    # TODO(PART A1): implement
-    raise NotImplementedError("load_spec is not implemented yet (Part A1)")
+    data = _read_json(source)
+    entries = _get_token_list(data)
+    tokens = []
+    seen = set()
+    for index, entry in enumerate(entries):
+        tok = _make_token(index, entry)
+        if tok.name in seen:
+            raise SpecError(f"duplicate token name: {tok.name!r}")
+        seen.add(tok.name)
+        _check_regex(tok.name, tok.regex)
+        tokens.append(tok)
+    return TokenSpec(tokens=tokens)
