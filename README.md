@@ -122,3 +122,7 @@ Partial bonus is not awarded; the gate is all-or-nothing.
    run at least once (even if red).
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
+
+   ## Tools used
+- Claude (AI assistant): explained the project requirements, helped set up Git/Python,
+  and helped write the A1 spec loader (spec.py). I reviewed and understand all of it.
