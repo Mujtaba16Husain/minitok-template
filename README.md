@@ -123,6 +123,9 @@ Partial bonus is not awarded; the gate is all-or-nothing.
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
 
-   ## Tools used
+## Tools used
 - Claude (AI assistant): explained the project requirements, helped set up Git/Python,
   and helped write the A1 spec loader (spec.py). I reviewed and understand all of it.
+
+- Claude (AI assistant): helped write the Part B comparison script (partb/compare.py),
+  the Part B token spec (partb/tokens.json), and the prose paragraphs in partb/corpus.txt.
