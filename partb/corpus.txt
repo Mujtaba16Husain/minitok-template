@@ -1,0 +1,46 @@
+def _get_token_list(data):
+    """Check that data is an object with a non-empty "tokens" list."""
+    if not isinstance(data, dict):
+        raise SpecError("spec must be a JSON object")
+    if "tokens" not in data:
+        raise SpecError('spec is missing the "tokens" list')
+    entries = data["tokens"]
+    if not isinstance(entries, list):
+        raise SpecError('"tokens" must be a list')
+    if not entries:
+        raise SpecError('"tokens" list is empty')
+    return entries
+
+
+def _make_token(index, entry):
+    """Build a TokenClass from one entry of the "tokens" list."""
+    if not isinstance(entry, dict):
+        raise SpecError(f"token #{index} must be a JSON object")
+    name = entry.get("name")
+    if not isinstance(name, str) or not name:
+        raise SpecError(f"token #{index} needs a non-empty string \"name\"")
+    regex = entry.get("regex")
+    if not isinstance(regex, str):
+        raise SpecError(f"token {name!r}: \"regex\" must be a string")
+    skip = entry.get("skip", False)
+    if not isinstance(skip, bool):
+        raise SpecError(f"token {name!r}: \"skip\" must be true or false")
+    return TokenClass(name=name, regex=regex, skip=skip)
+
+    Modern language models do not read text one character at a time. Before any
+neural network runs, a tokenizer splits the raw input into small pieces called
+tokens. Classical compilers use the same idea: a lexer reads source code and
+groups characters into identifiers, numbers, and operators by following regular
+expressions that have been compiled into a finite automaton. The scanner always
+prefers the longest possible match, so a number like 3.14 becomes one token
+instead of three.
+
+Byte pair encoding works differently. Instead of rules written by a person, it
+learns its vocabulary from a large training corpus by repeatedly merging the
+most frequent pair of symbols. Common words such as "the" or "and" become a
+single token, while rare words are broken into several smaller subword pieces.
+This makes the vocabulary flexible, but it also means that the token boundaries
+do not always match the boundaries a human would choose.
+
+Special cases: 3.14159 and 1000000 and 42 are numbers; maximal_munch_scanner_state
+is a long identifier; antidisestablishmentarianism is a rare word; and 😀🚀🎉 are emoji.

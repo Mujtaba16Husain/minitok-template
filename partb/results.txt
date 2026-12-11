@@ -1,0 +1,29 @@
+Corpus: 2294 bytes, 2285 characters
+
+== tiktoken (cl100k_base, BPE) ==
+vocabulary size:      100277
+tokens in corpus:     536
+distinct tokens used: 252
+
+== minitok (regex -> DFA, maximal munch) ==
+token classes in spec: 6 (WS, FLOAT, INT, IDENT, OP, PUNCT)
+minitok tokenizer NOT AVAILABLE yet: build_token_dfa is not implemented yet
+
+== special cases ==
+3.14159
+    tiktoken: 4 token(s): '3', '.', '141', '59'
+1000000
+    tiktoken: 3 token(s): '100', '000', '0'
+42
+    tiktoken: 1 token(s): '42'
+maximal_munch_scanner_state
+    tiktoken: 7 token(s): 'max', 'imal', '_m', 'unch', '_sc', 'anner', '_state'
+antidisestablishmentarianism
+    tiktoken: 6 token(s): 'ant', 'idis', 'establish', 'ment', 'arian', 'ism'
+😀
+    tiktoken: 2 token(s): b'\xf0\x9f\x98', b'\x80'
+🚀
+    tiktoken: 3 token(s): b'\xf0\x9f', b'\x9a', b'\x80'
+🎉
+    tiktoken: 3 token(s): b'\xf0\x9f', b'\x8e', b'\x89'
+
