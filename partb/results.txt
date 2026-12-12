@@ -7,23 +7,33 @@ distinct tokens used: 252
 
 == minitok (regex -> DFA, maximal munch) ==
 token classes in spec: 6 (WS, FLOAT, INT, IDENT, OP, PUNCT)
-minitok tokenizer NOT AVAILABLE yet: build_token_dfa is not implemented yet
+tokens in corpus:      521
+distinct lexemes:      187
+tokens per class:      IDENT=339, PUNCT=166, OP=9, UNKNOWN=3, FLOAT=2, INT=2
 
 == special cases ==
 3.14159
     tiktoken: 4 token(s): '3', '.', '141', '59'
+    minitok:  1 token(s): [('FLOAT', '3.14159')]
 1000000
     tiktoken: 3 token(s): '100', '000', '0'
+    minitok:  1 token(s): [('INT', '1000000')]
 42
     tiktoken: 1 token(s): '42'
+    minitok:  1 token(s): [('INT', '42')]
 maximal_munch_scanner_state
     tiktoken: 7 token(s): 'max', 'imal', '_m', 'unch', '_sc', 'anner', '_state'
+    minitok:  1 token(s): [('IDENT', 'maximal_munch_scanner_state')]
 antidisestablishmentarianism
     tiktoken: 6 token(s): 'ant', 'idis', 'establish', 'ment', 'arian', 'ism'
+    minitok:  1 token(s): [('IDENT', 'antidisestablishmentarianism')]
 😀
     tiktoken: 2 token(s): b'\xf0\x9f\x98', b'\x80'
+    minitok:  1 token(s): [('UNKNOWN', '😀')]
 🚀
     tiktoken: 3 token(s): b'\xf0\x9f', b'\x9a', b'\x80'
+    minitok:  1 token(s): [('UNKNOWN', '🚀')]
 🎉
     tiktoken: 3 token(s): b'\xf0\x9f', b'\x8e', b'\x89'
+    minitok:  1 token(s): [('UNKNOWN', '🎉')]
 
