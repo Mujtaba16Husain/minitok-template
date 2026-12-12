@@ -142,3 +142,4 @@ Partial bonus is not awarded; the gate is all-or-nothing.
   suite after running it, so every test is reported as "error") and restored the canonical
   tests/grading files to the original template after they had been modified.
 - Grok 4.7 (AI assistant, used by Hasan): helped write the Part B report (PROJECT_REPORT.md).
+- Claude (AI assistant): condensed the Part B report into report.pdf (two pages) and updated it with the final results.
