@@ -1,21 +1,15 @@
 # Contribution Sheet — ITCS317 minitok Project
 
-**Required for pairs.** If you worked individually, delete the second row and
-write "Individual work" in the table below.
-
 ## Team
 
 | Name | Student ID | GitHub username |
 |---|---|---|
 | Mujtaba Anwar Hasan Husain | 202302746 | @Mujtaba16Husain |
-| Hasan  jawad ali Abbas | 20220 | @hasanjami |
+| Hasan Jawad Ali Abbas | 202203753 | @hasanjami |
 
 ## Contributions
 
-Describe what each member actually did — be specific (parts, modules, tests,
-report sections). The shares must sum to 100%.
-
 | Member | Main contributions | Approx. share |
 |---|---|---|
-| Mujtaba Anwar Hasan Husain | Indivisual work - all parts (A1-A4, B, C) | 100% |
-| Hasan jawad ali abbas | Indivisual work - all parts (A1-A4, B, C) | 100% |
+| Mujtaba Anwar Hasan Husain | A1 spec loader (minitok/spec.py); Part B corpus, token spec and comparison script (partb/); repo setup, README and restoring the canonical test/grading files | 50% |
+| Hasan Jawad Ali Abbas | A2 regex parser and Thompson construction (minitok/regex_compiler.py); A3 epsilon closure, subset construction and build_token_dfa (minitok/automata.py); A4 scanner (scan); Part B report | 50% |
