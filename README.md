@@ -131,3 +131,13 @@ Partial bonus is not awarded; the gate is all-or-nothing.
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
 
+## Tools used
+- Claude (AI assistant): explained the project requirements and helped set up Git/Python.
+- Claude (AI assistant): helped write the A1 spec loader (minitok/spec.py), including a later
+  fix so load_spec accepts regex backslashes (e.g. \+) inside JSON strings.
+  I reviewed and understand all of it.
+- Claude (AI assistant): helped write the Part B comparison script (partb/compare.py),
+  the Part B token spec (partb/tokens.json), and the prose paragraphs in partb/corpus.txt.
+- Claude (AI assistant): helped diagnose a problem in grading/run_tests.py (it reads the test
+  suite after running it, so every test is reported as "error") and restored the canonical
+  tests/grading files to the original template after they had been modified.
