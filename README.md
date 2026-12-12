@@ -142,3 +142,4 @@ Partial bonus is not awarded; the gate is all-or-nothing.
   the instructor's latest template (Dec 9 update).
 - Grok 4.7 (AI assistant, used by Hasan): helped write the Part B report (PROJECT_REPORT.md).
 - Claude (AI assistant): condensed the Part B report into report.pdf (two pages) and updated it with the final results.
+- Claude (AI assistant, used by Mujtaba and Hasan): helped write the A4 scan function (minitok/automata.py).
