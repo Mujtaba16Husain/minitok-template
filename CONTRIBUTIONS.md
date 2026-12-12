@@ -8,7 +8,7 @@ write "Individual work" in the table below.
 | Name | Student ID | GitHub username |
 |---|---|---|
 | Mujtaba Anwar Hasan Husain | 202302746 | @Mujtaba16Husain |
-| Hasan Abbas | 20220 | @hasanjami |
+| Hasan  jawad ali Abbas | 20220 | @hasanjami |
 
 ## Contributions
 
@@ -18,4 +18,4 @@ report sections). The shares must sum to 100%.
 | Member | Main contributions | Approx. share |
 |---|---|---|
 | Mujtaba Anwar Hasan Husain | Indivisual work - all parts (A1-A4, B, C) | 100% |
-| Hasan Abbas | Indivisual work - all parts (A1-A4, B, C) | 100% |
+| Hasan jawad ali abbas | Indivisual work - all parts (A1-A4, B, C) | 100% |

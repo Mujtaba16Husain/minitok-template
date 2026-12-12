@@ -141,3 +141,4 @@ Partial bonus is not awarded; the gate is all-or-nothing.
 - Claude (AI assistant): helped diagnose a problem in grading/run_tests.py (it reads the test
   suite after running it, so every test is reported as "error") and restored the canonical
   tests/grading files to the original template after they had been modified.
+  grok4.7(help for writeing the report )

@@ -215,5 +215,34 @@ def scan(dfa: DFA, spec: "TokenSpec", text: str) -> list[Token]:
     ScanError with the failing position. Must handle end-of-input while
     inside a token (e.g. text ending in an identifier).
     """
-    # TODO(PART A4): implement
-    raise NotImplementedError("scan is not implemented yet")
+    skip_types = {token.name for token in spec.tokens if token.skip}
+    tokens: list[Token] = []
+    pos = 0
+    n = len(text)
+
+    while pos < n:
+        state = dfa.start
+        last_label = None
+        last_len = 0
+        i = pos
+        while i < n:
+            moves = dfa.transitions.get(state)
+            if not moves or text[i] not in moves:
+                break
+            state = moves[text[i]]
+            # A move into the sink does not consume the character.
+            if state is None or state == _DEAD:
+                break
+            i += 1
+            if state in dfa.accepts:
+                last_label = dfa.accepts[state]
+                last_len = i - pos
+
+        if last_label is None:
+            raise ScanError(f"no token at position {pos}", pos)
+
+        if last_label not in skip_types:
+            tokens.append(Token(type=last_label, lexeme=text[pos:pos + last_len], position=pos))
+        pos += last_len
+
+    return tokens
