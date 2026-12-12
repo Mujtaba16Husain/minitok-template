@@ -72,10 +72,39 @@ def _read_json(source):
         if not exists:
             raise SpecError(f"spec file not found: {source}")
         text = path.read_text(encoding="utf-8")
+    
     try:
         return json.loads(text)
     except json.JSONDecodeError as e:
-        raise SpecError(f"malformed JSON: {e}") from e
+        first_error = e
+    # Regexes often contain backslashes like \+ that are not valid JSON
+    # escapes. Keep such a backslash as a literal backslash and try again.
+    try:
+        return json.loads(_keep_regex_backslashes(text))
+    except json.JSONDecodeError:
+        raise SpecError(f"malformed JSON: {first_error}") from first_error
+
+
+_JSON_ESCAPES = set('"\\/bfnrtu')
+
+
+def _keep_regex_backslashes(text):
+    """Double every backslash that does not start a valid JSON escape."""
+    out = []
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == "\\" and i + 1 < len(text):
+            nxt = text[i + 1]
+            if nxt in _JSON_ESCAPES:
+                out.append(c + nxt)   # valid JSON escape: keep as is
+            else:
+                out.append("\\\\" + nxt)  # e.g. \+ -> \\+
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def _get_token_list(data):
