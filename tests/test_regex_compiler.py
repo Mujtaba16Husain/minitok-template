@@ -72,7 +72,9 @@ class TestCombined(unittest.TestCase):
 
     def test_nested(self):
         self.assertTrue(accepts("(a|bb)*c", "abbc"))
-        self.assertTrue(accepts("(a|bb)*c", "c"))
+        self.assertTrue(accepts("(a|bb)*c", "bbc"))
+        # * is one-or-more: at least one (a|bb) is required before c
+        self.assertFalse(accepts("(a|bb)*c", "c"))
         self.assertFalse(accepts("(a|bb)*c", "acab"))
 
 

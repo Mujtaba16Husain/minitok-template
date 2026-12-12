@@ -14,10 +14,17 @@ production BPE tokenizer.
 
 ## How grading works (fork → push → autograde)
 
-1. **Fork** this repository (keep it public so Actions can run).
+1. **Fork** this repository (keep it public so Actions can run). GitHub
+   disables workflows on forks by default: open your fork's **Actions** tab
+   and click **"I understand my workflows, go ahead and enable them"**.
 2. **Clone your fork** and implement the `TODO`s in `minitok/`.
 3. **Push.** GitHub Actions runs the canonical test suite on every push and
    posts your autograded score to the workflow-run summary (Actions tab).
+   A **green check only means the grader ran** — it does not mean your tests
+   passed. Your score is shown as an annotation on the run page (a ⚠️ warning
+   while any base test is not passing) and in full in the run summary; expand
+   "Test details" in the job log to see failure tracebacks. A **red ✗** means
+   canonical files were modified or the grader itself crashed.
 4. **Submit your repo link on Blackboard** (and confirm it again before the
    final deadline).
 
@@ -56,7 +63,8 @@ A spec is JSON: an ordered list of token classes `{name, regex, skip}`.
 helpful message on any violation. **Order matters**: it defines priority.
 
 ### A2. Regex → NFA (`minitok/regex_compiler.py`, 20 pts)
-Support: literals (with `\` escapes for operator characters), the shorthand
+Support: literals (`\` followed by any character makes it a literal, e.g.
+`\*`, `\(`, `\+`), the shorthand
 classes `<letter>` and `<digit>`, union `|`, concatenation, grouping `( )`,
 and postfix `*`. **In this spec, `*` means one-or-more** (a⁺): tokens must be
 non-empty. Parse with precedence `* > concat > |`, then compile via
@@ -123,9 +131,3 @@ Partial bonus is not awarded; the gate is all-or-nothing.
 2. **Final submission:** the last push before the deadline announced on
    Blackboard is graded.
 
-## Tools used
-- Claude (AI assistant): explained the project requirements, helped set up Git/Python,
-  and helped write the A1 spec loader (spec.py). I reviewed and understand all of it.
-
-- Claude (AI assistant): helped write the Part B comparison script (partb/compare.py),
-  the Part B token spec (partb/tokens.json), and the prose paragraphs in partb/corpus.txt.

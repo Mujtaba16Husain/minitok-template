@@ -44,8 +44,13 @@ class NFA:
     def simulate(self, s: str) -> bool:
         """True iff this NFA accepts string s (on-the-fly subset simulation
         with epsilon closures). Must handle epsilon cycles."""
-        # TODO(PART A2/A3): implement
-        raise NotImplementedError("NFA.simulate is not implemented yet")
+        current = eps_closure(self, {self.start})
+        for ch in s:
+            nxt: set[int] = set()
+            for state in current:
+                nxt |= self.transitions.get(state, {}).get(ch, set())
+            current = eps_closure(self, nxt)
+        return bool(current & self.accepts)
 
 
 @dataclass
@@ -59,8 +64,13 @@ class DFA:
 
     def simulate(self, s: str) -> str | None:
         """Return the accepting label for s, or None if rejected/incomplete."""
-        # TODO(PART A3): implement
-        raise NotImplementedError("DFA.simulate is not implemented yet")
+        state = self.start
+        for ch in s:
+            nxt = self.transitions.get(state, {}).get(ch)
+            if nxt is None:
+                return None
+            state = nxt
+        return self.accepts.get(state)
 
 
 @dataclass
@@ -72,8 +82,37 @@ class Token:
 
 def eps_closure(nfa: NFA, states: set[int]) -> set[int]:
     """Epsilon closure of a set of NFA states."""
-    # TODO(PART A2/A3): implement
-    raise NotImplementedError("eps_closure is not implemented yet")
+    closure = set(states)
+    stack = list(states)
+    while stack:
+        state = stack.pop()
+        for nxt in nfa.transitions.get(state, {}).get(EPS, ()):
+            if nxt not in closure:
+                closure.add(nxt)
+                stack.append(nxt)
+    return closure
+
+
+# Missing symbols (and the empty move) go to this sink. It is not accepting,
+# and every alphabet symbol loops back to it, so the DFA transition function
+# is total over nfa.alphabet.
+_DEAD = -1
+
+
+def _accept_label(subset: set[int] | frozenset[int], label_of: dict[int, str], priority: list[str]) -> str | None:
+    """Highest-priority token label among NFA accepts inside subset."""
+    rank = {name: index for index, name in enumerate(priority)}
+    best: str | None = None
+    best_rank: int | None = None
+    for state in subset:
+        name = label_of.get(state)
+        if name is None:
+            continue
+        place = rank.get(name, len(priority))
+        if best_rank is None or place < best_rank:
+            best = name
+            best_rank = place
+    return best
 
 
 def determinize(nfa: NFA, label_of: dict[int, str], priority: list[str]) -> DFA:
@@ -86,8 +125,47 @@ def determinize(nfa: NFA, label_of: dict[int, str], priority: list[str]) -> DFA:
     Transitions must be total over `nfa.alphabet` (use a dead state -1 or
     omit transitions to it consistently and document your choice).
     """
-    # TODO(PART A3): implement
-    raise NotImplementedError("determinize is not implemented yet")
+    alphabet = set(nfa.alphabet)
+    start_subset = frozenset(eps_closure(nfa, {nfa.start}))
+
+    dfa = DFA(alphabet=set(alphabet))
+    id_of: dict[frozenset[int], int] = {}
+
+    def get_id(subset: frozenset[int]) -> int:
+        sid = id_of.get(subset)
+        if sid is None:
+            sid = len(id_of)
+            id_of[subset] = sid
+            dfa.states.add(sid)
+            dfa.transitions[sid] = {}
+            label = _accept_label(subset, label_of, priority)
+            if label is not None:
+                dfa.accepts[sid] = label
+        return sid
+
+    dfa.start = get_id(start_subset)
+    dfa.states.add(_DEAD)
+    dfa.transitions[_DEAD] = {symbol: _DEAD for symbol in alphabet}
+
+    queue = [start_subset]
+    seen = {start_subset}
+    while queue:
+        subset = queue.pop()
+        sid = id_of[subset]
+        for symbol in alphabet:
+            move: set[int] = set()
+            for state in subset:
+                move |= nfa.transitions.get(state, {}).get(symbol, set())
+            closure = frozenset(eps_closure(nfa, move))
+            if not closure:
+                dfa.transitions[sid][symbol] = _DEAD
+                continue
+            nid = get_id(closure)
+            dfa.transitions[sid][symbol] = nid
+            if closure not in seen:
+                seen.add(closure)
+                queue.append(closure)
+    return dfa
 
 
 def build_token_dfa(spec: "TokenSpec") -> DFA:
@@ -97,8 +175,35 @@ def build_token_dfa(spec: "TokenSpec") -> DFA:
     NFAs with a new start state and epsilon edges, then determinize with
     per-class labels and spec-order priority.
     """
-    # TODO(PART A3): implement
-    raise NotImplementedError("build_token_dfa is not implemented yet")
+    from .regex_compiler import compile_regex
+
+    combined = NFA()
+    combined.start = 0
+    combined.states.add(0)
+    combined.transitions[0] = {}
+    next_id = 1
+    label_of: dict[int, str] = {}
+
+    for token in spec.tokens:
+        part = compile_regex(token.regex)
+        mapping = {old: next_id + offset for offset, old in enumerate(sorted(part.states))}
+        next_id += len(mapping)
+        for new in mapping.values():
+            combined.states.add(new)
+            combined.transitions[new] = {}
+        for old, trans in part.transitions.items():
+            new = mapping[old]
+            for symbol, dests in trans.items():
+                combined.transitions[new][symbol] = {mapping[dest] for dest in dests}
+                if symbol != EPS:
+                    combined.alphabet.add(symbol)
+        combined.transitions[0].setdefault(EPS, set()).add(mapping[part.start])
+        for accept in part.accepts:
+            mapped = mapping[accept]
+            combined.accepts.add(mapped)
+            label_of[mapped] = token.name
+
+    return determinize(combined, label_of, list(spec.names))
 
 
 def scan(dfa: DFA, spec: "TokenSpec", text: str) -> list[Token]:
