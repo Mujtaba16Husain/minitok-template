@@ -14,7 +14,7 @@ VALID = {
     "tokens": [
         {"name": "WS", "regex": "( |\t)*", "skip": True},
         {"name": "INT", "regex": "<digit>*", "skip": False},
-        {"name": "IDENT", "regex": "<letter>(<letter>|<digit>|_)*", "skip": False},
+        {"name": "IDENT", "regex": "<letter>|<letter>(<letter>|<digit>|_)*", "skip": False},
         {"name": "OP", "regex": "==|=|\\+|\\-", "skip": False},
     ]
 }

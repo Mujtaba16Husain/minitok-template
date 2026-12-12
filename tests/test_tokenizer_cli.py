@@ -18,8 +18,8 @@ SPEC_JSON = """{
     {"name": "WS",    "regex": "( |\\t|\\n)*", "skip": true},
     {"name": "FLOAT", "regex": "<digit>*.<digit>*", "skip": false},
     {"name": "INT",   "regex": "<digit>*", "skip": false},
-    {"name": "IDENT", "regex": "<letter>(<letter>|<digit>|_)*", "skip": false},
-    {"name": "OP",    "regex": "==|=|\\+|\\-", "skip": false}
+    {"name": "IDENT", "regex": "<letter>|<letter>(<letter>|<digit>|_)*", "skip": false},
+    {"name": "OP",    "regex": "==|=|\\\\+|\\\\-", "skip": false}
   ]
 }"""
 
@@ -52,8 +52,15 @@ class TestMaximalMunch(ScanFixture):
         self.assertEqual([(t.type, t.lexeme) for t in toks], [("FLOAT", "3.14")])
 
     def test_int_then_ident_is_error(self):
+        # Maximal munch: "9" is the longest match at 0, then "lives" at 1.
+        toks = self.tokens("9lives")
+        self.assertEqual(
+            [(t.type, t.lexeme, t.position) for t in toks],
+            [("INT", "9", 0), ("IDENT", "lives", 1)],
+        )
+        # A character no class matches is still a ScanError.
         with self.assertRaises(ScanError) as ctx:
-            self.tokens("9lives")
+            self.tokens("9@")
         self.assertEqual(ctx.exception.position, 1)
 
     def test_positions_are_offsets(self):

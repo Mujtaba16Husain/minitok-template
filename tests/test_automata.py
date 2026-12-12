@@ -13,8 +13,8 @@ SPEC_JSON = """{
     {"name": "WS",    "regex": "( |\\t)*",  "skip": true},
     {"name": "FLOAT", "regex": "<digit>*.<digit>*", "skip": false},
     {"name": "INT",   "regex": "<digit>*",  "skip": false},
-    {"name": "IDENT", "regex": "<letter>(<letter>|<digit>|_)*", "skip": false},
-    {"name": "OP",    "regex": "==|=|\\+|\\-", "skip": false}
+    {"name": "IDENT", "regex": "<letter>|<letter>(<letter>|<digit>|_)*", "skip": false},
+    {"name": "OP",    "regex": "==|=|\\\\+|\\\\-", "skip": false}
   ]
 }"""
 
