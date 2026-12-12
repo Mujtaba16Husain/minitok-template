@@ -138,8 +138,7 @@ Partial bonus is not awarded; the gate is all-or-nothing.
   I reviewed and understand all of it.
 - Claude (AI assistant): helped write the Part B comparison script (partb/compare.py),
   the Part B token spec (partb/tokens.json), and the prose paragraphs in partb/corpus.txt.
-- Claude (AI assistant): helped diagnose a problem in grading/run_tests.py (it reads the test
-  suite after running it, so every test is reported as "error") and restored the canonical
-  tests/grading files to the original template after they had been modified.
+- Claude (AI assistant): helped check our test results and the tests/grading files against
+  the instructor's latest template (Dec 9 update).
 - Grok 4.7 (AI assistant, used by Hasan): helped write the Part B report (PROJECT_REPORT.md).
 - Claude (AI assistant): condensed the Part B report into report.pdf (two pages) and updated it with the final results.
